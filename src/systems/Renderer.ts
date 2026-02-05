@@ -56,7 +56,7 @@ export class Renderer {
 
         // Draw item if present on this tile
         if (tile.item) {
-          this.renderItem(ctx, tile.item, pixelX, pixelY);
+          this.renderItem(ctx, tile.item.id, pixelX, pixelY);
         }
       }
     }
@@ -302,7 +302,7 @@ export class Renderer {
    */
   private renderItem(
     ctx: CanvasRenderingContext2D,
-    item: { type: string },
+    itemId: string,
     x: number,
     y: number
   ): void {
@@ -311,7 +311,7 @@ export class Renderer {
     const size = this.tileSize / 4;
 
     // Draw item as a small square
-    ctx.fillStyle = this.getItemColor(item.type);
+    ctx.fillStyle = this.getItemColorById(itemId);
     ctx.fillRect(centerX - size / 2, centerY - size / 2, size, size);
 
     // Draw item border
@@ -352,6 +352,30 @@ export class Renderer {
       case 'housing':
         return '#9370DB'; // Medium purple
       case 'clothes':
+        return '#FF69B4'; // Hot pink
+      default:
+        return '#FFFFFF'; // White fallback
+    }
+  }
+
+  /**
+   * Get the color for a specific item by ID
+   */
+  private getItemColorById(itemId: string): string {
+    switch (itemId) {
+      case 'stick':
+        return '#D2691E'; // Chocolate/tan
+      case 'stone':
+        return '#808080'; // Gray
+      case 'axe':
+        return '#4169E1'; // Royal blue
+      case 'wood_bundle':
+        return '#8B4513'; // Saddle brown
+      case 'food':
+        return '#FF6347'; // Tomato red
+      case 'bed':
+        return '#9370DB'; // Medium purple
+      case 'shirt':
         return '#FF69B4'; // Hot pink
       default:
         return '#FFFFFF'; // White fallback
