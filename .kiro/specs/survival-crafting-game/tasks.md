@@ -194,14 +194,14 @@ This implementation plan breaks down the survival crafting game into incremental
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 10. Implement Map Generation
-  - [] 10.1 Create map generation utilities
+  - [x] 10.1 Create map generation utilities
     - Implement createMap() to generate 30x30 tile grid
     - Place store at center position (15, 15)
     - Add boundary walls around map edges
     - Add some interior obstacles
     - _Requirements: 1.2, 1.4, 10.1_
   
-  - [] 10.2 Implement item spawning on map
+  - [x] 10.2 Implement item spawning on map
     - Create spawnItems() to place collectible items at random passable locations
     - Ensure items don't spawn on walls or store
     - _Requirements: 2.1, 10.3_
@@ -214,7 +214,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.2, 1.4, 2.1_
 
 - [~] 11. Implement Game State Manager
-  - [] 11.1 Create GameStateManager class
+  - [ ] 11.1 Create GameStateManager class
     - Implement initializeNewGame() with default values
     - Implement saveState() to serialize to JSON
     - Implement loadState() to deserialize from LocalStorage
@@ -236,7 +236,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 9.1, 9.2, 9.3_
 
 - [~] 12. Implement Renderer
-  - [] 12.1 Create Renderer class
+  - [x] 12.1 Create Renderer class
     - Implement renderMap() to draw tiles with colors/sprites
     - Implement renderCharacter() to draw character sprite
     - Implement renderUI() for stats, money display
@@ -251,7 +251,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
 - [~] 13. Implement Input Handler
-  - [] 13.1 Create InputHandler class
+  - [x] 13.1 Create InputHandler class
     - Set up keyboard event listeners for WASD/arrow keys
     - Implement key mapping to movement directions
     - Add event listeners for inventory interactions
@@ -265,7 +265,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.1_
 
 - [~] 14. Implement Game Loop
-  - [] 14.1 Create main game loop
+  - [x] 14.1 Create main game loop
     - Implement requestAnimationFrame loop
     - Calculate delta time between frames
     - Call updateStats() with delta time
@@ -283,33 +283,33 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.1, 2.1, 6.2, 8.1, 8.2_
 
 - [~] 15. Implement UI Overlays
-  - [] 15.1 Create inventory UI overlay
+  - [ ] 15.1 Create inventory UI overlay
     - Display list of items in inventory
     - Add click handlers for item selection
     - Show item details on selection
     - Add crafting interface with item selection
     - _Requirements: 3.1, 3.2, 4.1_
   
-  - [] 15.2 Create store UI overlay
+  - [ ] 15.2 Create store UI overlay
     - Display when character is at store location
     - Show available items for purchase with prices
     - Show sell interface for inventory items
     - Add buy/sell button handlers
     - _Requirements: 5.1, 5.2, 5.3_
   
-  - [] 15.3 Create stats display
+  - [ ] 15.3 Create stats display
     - Show hunger, sleep, happiness bars
     - Show current money
     - Update in real-time as stats change
     - _Requirements: 6.6_
   
-  - [] 15.4 Create game over overlay
+  - [ ] 15.4 Create game over overlay
     - Display game over message
     - Add restart button
     - _Requirements: 8.2, 8.3_
 
 - [~] 16. Wire everything together
-  - [] 16.1 Create main entry point
+  - [x] 16.1 Create main entry point
     - Initialize canvas and rendering context
     - Create all system instances
     - Load or initialize game state
@@ -324,20 +324,20 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: All requirements_
 
 - [~] 17. Add HTML and styling
-  - [] 17.1 Create index.html
+  - [ ] 17.1 Create index.html
     - Add canvas element
     - Add UI containers for overlays
     - Link to compiled TypeScript bundle
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
   
-  - [] 17.2 Add CSS styling
+  - [ ] 17.2 Add CSS styling
     - Style canvas and game container
     - Style UI overlays (inventory, store, stats)
     - Style buttons and interactive elements
     - Add responsive layout
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-- [] 18. Final checkpoint - Complete testing and polish
+- [ ] 18. Final checkpoint - Complete testing and polish
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
