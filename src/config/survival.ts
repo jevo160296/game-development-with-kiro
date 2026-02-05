@@ -8,8 +8,8 @@ export const SURVIVAL_CONFIG = {
   initialHappiness: 100,
 
   // Decay rates (points per second)
-  sleepDecayRate: 2,
-  happinessDecayRate: 1.5,
-  hungerDecayRate: 3,      // when sleep OR happiness is 0
-  hungerDecayRateBoth: 5,  // when BOTH sleep AND happiness are 0
+  sleepDecayRate: 0.1,
+  happinessDecayRate: 0.1,
+  hungerDecayRate: 1,      // when sleep OR happiness is 0
+  hungerDecayRateBoth: 3,  // when BOTH sleep AND happiness are 0
 };
