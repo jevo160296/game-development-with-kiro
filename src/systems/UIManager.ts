@@ -317,7 +317,7 @@ export class UIManager {
         const canAfford = character.money >= item.buyValue;
         itemDiv.innerHTML = `
           <span class="item-name">${item.name}</span>
-          <span class="item-price">$${item.buyValue}</span>
+          <span class="item-price">${item.buyValue}</span>
           <button class="buy-btn" data-item-id="${item.id}" ${!canAfford ? 'disabled' : ''}>
             ${canAfford ? 'Buy' : 'Too Expensive'}
           </button>
@@ -344,15 +344,30 @@ export class UIManager {
       if (character.inventory.items.length === 0) {
         sellList.innerHTML = '<div class="empty-message">No items to sell</div>';
       } else {
+        // Group items by ID to show count
+        const itemCounts = new Map<string, { item: any; count: number }>();
         character.inventory.items.forEach(item => {
+          if (itemCounts.has(item.id)) {
+            itemCounts.get(item.id)!.count++;
+          } else {
+            itemCounts.set(item.id, { item, count: 1 });
+          }
+        });
+
+        // Display each unique item with count and quantity selector
+        itemCounts.forEach(({ item, count }) => {
           const itemDiv = document.createElement('div');
           itemDiv.className = 'store-item';
+          const canSell = item.sellValue > 0;
           itemDiv.innerHTML = `
-            <span class="item-name">${item.name}</span>
-            <span class="item-price">$${item.sellValue}</span>
-            <button class="sell-btn" data-item-id="${item.id}" ${item.sellValue === 0 ? 'disabled' : ''}>
-              ${item.sellValue > 0 ? 'Sell' : 'Cannot Sell'}
-            </button>
+            <span class="item-name">${item.name} (${count})</span>
+            <span class="item-price">${item.sellValue} each</span>
+            ${canSell ? `
+              <input type="number" class="sell-quantity" data-item-id="${item.id}" min="1" max="${count}" value="1" style="width: 60px; padding: 4px; border-radius: 4px; border: 1px solid #555; background-color: #333; color: #fff; font-size: 12px; margin-right: 5px;">
+              <button class="sell-btn" data-item-id="${item.id}" data-max-count="${count}">Sell</button>
+            ` : `
+              <button class="sell-btn" disabled>Cannot Sell</button>
+            `}
           `;
           sellList.appendChild(itemDiv);
         });
@@ -360,9 +375,16 @@ export class UIManager {
         // Add event listeners for sell buttons
         sellList.querySelectorAll('.sell-btn').forEach(btn => {
           btn.addEventListener('click', (e) => {
-            const itemId = (e.target as HTMLElement).getAttribute('data-item-id');
+            const target = e.target as HTMLElement;
+            const itemId = target.getAttribute('data-item-id');
+            const maxCount = parseInt(target.getAttribute('data-max-count') || '1', 10);
+            
             if (itemId) {
-              this.sellItem(character, itemId);
+              // Get quantity from input
+              const quantityInput = sellList.querySelector(`.sell-quantity[data-item-id="${itemId}"]`) as HTMLInputElement;
+              const quantity = quantityInput ? Math.min(Math.max(1, parseInt(quantityInput.value, 10) || 1), maxCount) : 1;
+              
+              this.sellItems(character, itemId, quantity);
             }
           });
         });
@@ -382,7 +404,7 @@ export class UIManager {
     const success = this.storeSystem.buyItem(character, item);
     
     if (success) {
-      alert(`Purchased ${item.name} for $${item.buyValue}`);
+      alert(`Purchased ${item.name} for ${item.buyValue}`);
       this.notifyStateChange();
     } else {
       alert('Cannot purchase item (insufficient funds or inventory full)');
@@ -401,7 +423,43 @@ export class UIManager {
     const success = this.storeSystem.sellItem(character, itemId);
     
     if (success) {
-      alert(`Sold ${item.name} for $${item.sellValue}`);
+      alert(`Sold ${item.name} for ${item.sellValue}`);
+      this.notifyStateChange();
+    } else {
+      alert('Cannot sell item');
+    }
+  }
+
+  /**
+   * Sell multiple items of the same type to the store
+   */
+  private sellItems(character: Character, itemId: string, quantity: number): void {
+    const item = this.inventorySystem.findItem(character.inventory, itemId);
+    if (!item) {
+      return;
+    }
+
+    let successCount = 0;
+
+    // Sell the specified quantity
+    for (let i = 0; i < quantity; i++) {
+      const success = this.storeSystem.sellItem(character, itemId);
+      if (success) {
+        successCount++;
+      } else {
+        break; // Stop on first failure
+      }
+    }
+
+    // Show result message
+    if (successCount > 0) {
+      const itemName = successCount === 1 ? item.name : `${item.name}s`;
+      const earnedMoney = item.sellValue * successCount;
+      if (successCount === quantity) {
+        alert(`Sold ${successCount} ${itemName} for $${earnedMoney}!`);
+      } else {
+        alert(`Sold ${successCount} ${itemName} for $${earnedMoney}. Could not sell all items.`);
+      }
       this.notifyStateChange();
     } else {
       alert('Cannot sell item');
@@ -435,7 +493,7 @@ export class UIManager {
     }
 
     if (moneyDisplay) {
-      moneyDisplay.textContent = `$${character.money}`;
+      moneyDisplay.textContent = `${character.money}`;
     }
   }
 
