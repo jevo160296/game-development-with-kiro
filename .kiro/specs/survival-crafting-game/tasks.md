@@ -283,27 +283,27 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.1, 2.1, 6.2, 8.1, 8.2_
 
 - [~] 15. Implement UI Overlays
-  - [ ] 15.1 Create inventory UI overlay
+  - [x] 15.1 Create inventory UI overlay
     - Display list of items in inventory
     - Add click handlers for item selection
     - Show item details on selection
     - Add crafting interface with item selection
     - _Requirements: 3.1, 3.2, 4.1_
   
-  - [ ] 15.2 Create store UI overlay
+  - [x] 15.2 Create store UI overlay
     - Display when character is at store location
     - Show available items for purchase with prices
     - Show sell interface for inventory items
     - Add buy/sell button handlers
     - _Requirements: 5.1, 5.2, 5.3_
   
-  - [ ] 15.3 Create stats display
+  - [x] 15.3 Create stats display
     - Show hunger, sleep, happiness bars
     - Show current money
     - Update in real-time as stats change
     - _Requirements: 6.6_
   
-  - [ ] 15.4 Create game over overlay
+  - [x] 15.4 Create game over overlay
     - Display game over message
     - Add restart button
     - _Requirements: 8.2, 8.3_

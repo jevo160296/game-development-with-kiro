@@ -84,6 +84,257 @@
       border-radius: 8px;
       border: 2px solid #ff4444;
     }
+
+    /* Stats Display */
+    #stats-display {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background-color: rgba(0, 0, 0, 0.85);
+      padding: 15px;
+      border-radius: 8px;
+      border: 2px solid #4CAF50;
+      min-width: 250px;
+      z-index: 100;
+    }
+
+    .stat-bar {
+      margin: 10px 0;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .bar-container {
+      width: 100%;
+      height: 24px;
+      background-color: #333;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: white;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .hunger-bar .bar-fill {
+      background-color: #4CAF50;
+    }
+
+    .sleep-bar .bar-fill {
+      background-color: #2196F3;
+    }
+
+    .happiness-bar .bar-fill {
+      background-color: #FFC107;
+    }
+
+    .money-display {
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 1px solid #555;
+      font-size: 16px;
+      font-weight: bold;
+      color: #FFD700;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(0, 0, 0, 0.95);
+      border: 3px solid #4CAF50;
+      border-radius: 12px;
+      padding: 25px;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      display: none;
+      z-index: 200;
+    }
+
+    .overlay h2 {
+      color: #4CAF50;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .overlay-close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 5px 10px;
+    }
+
+    .overlay-close:hover {
+      color: #ff4444;
+    }
+
+    /* Inventory Overlay */
+    .items-list {
+      margin-bottom: 20px;
+    }
+
+    .inventory-item {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-name {
+      flex: 1;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .item-type {
+      color: #aaa;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .use-btn, .craft-select-btn, .buy-btn, .sell-btn, .craft-btn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .use-btn:hover, .craft-select-btn:hover, .buy-btn:hover, .sell-btn:hover, .craft-btn:hover {
+      background-color: #45a049;
+    }
+
+    .use-btn:disabled, .craft-select-btn:disabled, .buy-btn:disabled, .sell-btn:disabled, .craft-btn:disabled {
+      background-color: #666;
+      cursor: not-allowed;
+    }
+
+    .crafting-section {
+      border-top: 2px solid #555;
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+
+    .crafting-section h3 {
+      color: #FFC107;
+      margin-bottom: 15px;
+    }
+
+    .selected-items {
+      margin: 15px 0;
+      padding: 10px;
+      background-color: rgba(255, 193, 7, 0.1);
+      border-radius: 4px;
+    }
+
+    .craft-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    /* Store Overlay */
+    .store-section {
+      margin: 20px 0;
+    }
+
+    .store-section h3 {
+      color: #FFD700;
+      margin-bottom: 15px;
+    }
+
+    .store-item {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-price {
+      color: #FFD700;
+      font-weight: bold;
+      margin-left: auto;
+    }
+
+    /* Game Over Overlay */
+    #game-over-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      z-index: 300;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #game-over-overlay h2 {
+      color: #ff4444;
+      font-size: 72px;
+      margin-bottom: 20px;
+      text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    #game-over-overlay p {
+      color: #fff;
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+
+    #restart-btn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    #restart-btn:hover {
+      background-color: #45a049;
+    }
+
+    .empty-message {
+      color: #888;
+      font-style: italic;
+      padding: 10px;
+    }
   </style>
 </head>
 <body>
@@ -94,10 +345,71 @@
     <div id="controls">
       <h2>Controls</h2>
       <p><span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span> or <span class="key">Arrow Keys</span> - Move</p>
+      <p><span class="key">I</span> - Inventory | <span class="key">C</span> - Crafting | <span class="key">E</span> - Store (at store location)</p>
       <p><span class="key">R</span> - Restart (when game over)</p>
       <p><strong>Goal:</strong> Collect items, craft tools, manage your survival stats, and stay alive!</p>
     </div>
   </div>
+
+  <!-- Stats Display -->
+  <div id="stats-display">
+    <div class="stat-bar hunger-bar">
+      <span class="stat-label">Hunger</span>
+      <div class="bar-container">
+        <div class="bar-fill" style="width: 100%;">100</div>
+      </div>
+    </div>
+    <div class="stat-bar sleep-bar">
+      <span class="stat-label">Sleep</span>
+      <div class="bar-container">
+        <div class="bar-fill" style="width: 100%;">100</div>
+      </div>
+    </div>
+    <div class="stat-bar happiness-bar">
+      <span class="stat-label">Happiness</span>
+      <div class="bar-container">
+        <div class="bar-fill" style="width: 100%;">100</div>
+      </div>
+    </div>
+    <div class="money-display">
+      Money: <span class="money-value">$0</span>
+    </div>
+  </div>
+
+  <!-- Inventory Overlay -->
+  <div id="inventory-overlay" class="overlay">
+    <button class="overlay-close" onclick="document.getElementById('inventory-overlay').style.display='none'">&times;</button>
+    <h2>Inventory</h2>
+    <div class="items-list"></div>
+    <div class="crafting-section">
+      <h3>Crafting</h3>
+      <p>Select items from your inventory to craft:</p>
+      <div class="selected-items"></div>
+      <button class="craft-btn" disabled>Craft Selected Items</button>
+    </div>
+  </div>
+
+  <!-- Store Overlay -->
+  <div id="store-overlay" class="overlay">
+    <button class="overlay-close" onclick="document.getElementById('store-overlay').style.display='none'">&times;</button>
+    <h2>Store</h2>
+    <div class="store-section buy-section">
+      <h3>Buy Items</h3>
+      <div class="buy-list"></div>
+    </div>
+    <div class="store-section sell-section">
+      <h3>Sell Items</h3>
+      <div class="sell-list"></div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="game-over-overlay">
+    <h2>GAME OVER</h2>
+    <p>You died of hunger!</p>
+    <button id="restart-btn">Restart Game</button>
+  </div>
+
   <script type="module" src="/src/index.ts"></script>
 </body>
 </html>

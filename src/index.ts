@@ -29,7 +29,7 @@ export { SurvivalSystem } from './systems/SurvivalSystem';
 export { GameManager } from './systems/GameManager';
 export { MapGenerator } from './systems/MapGenerator';
 export { InputHandler } from './systems/InputHandler';
-export type { MovementCallback, UICallback, ItemCallback } from './systems/InputHandler';
+export type { MovementCallback, UICallback } from './systems/InputHandler';
 export { Renderer } from './systems/Renderer';
 export { GameStateManager } from './systems/GameStateManager';
 export { GameLoop } from './systems/GameLoop';

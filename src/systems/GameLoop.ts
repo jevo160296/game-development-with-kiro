@@ -6,6 +6,7 @@ import { GameManager } from './GameManager';
 import { Renderer } from './Renderer';
 import { InputHandler } from './InputHandler';
 import { GameStateManager } from './GameStateManager';
+import { UIManager } from './UIManager';
 
 /**
  * GameLoop coordinates all game systems and manages the main game loop
@@ -35,6 +36,7 @@ export class GameLoop {
   private gameManager: GameManager;
   private renderer: Renderer;
   private inputHandler: InputHandler;
+  private uiManager: UIManager;
 
   constructor(canvas: HTMLCanvasElement, initialState?: GameState) {
     this.canvas = canvas;
@@ -55,6 +57,15 @@ export class GameLoop {
     this.gameManager = new GameManager();
     this.renderer = new Renderer();
     this.inputHandler = new InputHandler();
+    this.uiManager = new UIManager();
+
+    // Initialize UI Manager
+    this.uiManager.initialize();
+    
+    // Set up state change callback
+    this.uiManager.onStateChange(() => {
+      this.onUIStateChange();
+    });
 
     // Set up input handlers
     this.setupInputHandlers();
@@ -69,6 +80,30 @@ export class GameLoop {
       this.handleMovement(direction);
     });
 
+    // Handle inventory toggle (I key)
+    this.inputHandler.onInventoryToggle(() => {
+      if (!this.gameState.gameOver) {
+        this.uiManager.toggleInventory();
+        this.uiManager.updateInventoryUI(this.gameState.character, this.gameState.craftingRecipes);
+      }
+    });
+
+    // Handle crafting toggle (C key) - same as inventory
+    this.inputHandler.onCraftingToggle(() => {
+      if (!this.gameState.gameOver) {
+        this.uiManager.toggleInventory();
+        this.uiManager.updateInventoryUI(this.gameState.character, this.gameState.craftingRecipes);
+      }
+    });
+
+    // Handle store toggle (E key)
+    this.inputHandler.onStoreToggle(() => {
+      if (!this.gameState.gameOver) {
+        this.uiManager.toggleStore(this.gameState);
+        this.uiManager.updateStoreUI(this.gameState.character);
+      }
+    });
+
     // Handle restart on 'R' key when game is over
     // This is handled separately from the InputHandler's standard keys
     window.addEventListener('keydown', (event: KeyboardEvent) => {
@@ -76,6 +111,28 @@ export class GameLoop {
         this.restart();
       }
     });
+
+    // Handle restart button in game over overlay
+    const restartBtn = document.getElementById('restart-btn');
+    if (restartBtn) {
+      restartBtn.addEventListener('click', () => {
+        this.restart();
+      });
+    }
+  }
+
+  /**
+   * Handle UI state changes (buying, selling, crafting, consuming)
+   */
+  private onUIStateChange(): void {
+    // Update UI displays
+    this.uiManager.updateAll(this.gameState);
+    
+    // Save state
+    GameStateManager.saveState(this.gameState);
+    
+    // Re-render game
+    this.render();
   }
 
   /**
@@ -162,6 +219,10 @@ export class GameLoop {
     // Check for game over condition
     this.gameState = this.gameManager.updateGameOverState(this.gameState);
 
+    // Update UI
+    this.uiManager.updateStatsDisplay(this.gameState.character);
+    this.uiManager.updateGameOverDisplay(this.gameState.gameOver);
+
     // Save state after updates
     if (this.gameState.gameOver) {
       GameStateManager.saveState(this.gameState);
@@ -238,6 +299,9 @@ export class GameLoop {
     // Start input listening
     this.inputHandler.startListening();
 
+    // Initialize UI with current state
+    this.uiManager.updateAll(this.gameState);
+
     // Start the game loop
     this.animationFrameId = requestAnimationFrame((time) => this.loop(time));
 
@@ -275,6 +339,9 @@ export class GameLoop {
 
     // Reset game state
     this.gameState = GameStateManager.resetGame();
+
+    // Hide all overlays
+    this.uiManager.hideAllOverlays();
 
     // Start new game
     this.start();

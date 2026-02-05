@@ -1,0 +1,420 @@
+import { Character, GameState } from '../types';
+import { ITEMS } from '../config/items';
+import { CraftingSystem } from './CraftingSystem';
+import { StoreSystem } from './StoreSystem';
+import { SurvivalSystem } from './SurvivalSystem';
+import { InventorySystem } from './InventorySystem';
+
+/**
+ * UIManager handles all HTML-based UI overlays
+ * 
+ * Responsibilities:
+ * - Manage inventory UI overlay (Task 15.1)
+ * - Manage store UI overlay (Task 15.2)
+ * - Manage stats display (Task 15.3)
+ * - Manage game over overlay (Task 15.4)
+ * - Wire up UI interactions to game systems
+ */
+export class UIManager {
+  private inventoryOverlay: HTMLElement | null = null;
+  private storeOverlay: HTMLElement | null = null;
+  private statsDisplay: HTMLElement | null = null;
+  private gameOverOverlay: HTMLElement | null = null;
+
+  private craftingSystem: CraftingSystem;
+  private storeSystem: StoreSystem;
+  private survivalSystem: SurvivalSystem;
+  private inventorySystem: InventorySystem;
+
+  private selectedCraftingItems: string[] = [];
+  private onStateChangeCallback: (() => void) | null = null;
+
+  constructor() {
+    this.craftingSystem = new CraftingSystem();
+    this.storeSystem = new StoreSystem();
+    this.survivalSystem = new SurvivalSystem();
+    this.inventorySystem = new InventorySystem();
+  }
+
+  /**
+   * Initialize all UI overlays by finding them in the DOM
+   */
+  initialize(): void {
+    this.inventoryOverlay = document.getElementById('inventory-overlay');
+    this.storeOverlay = document.getElementById('store-overlay');
+    this.statsDisplay = document.getElementById('stats-display');
+    this.gameOverOverlay = document.getElementById('game-over-overlay');
+
+    if (!this.inventoryOverlay || !this.storeOverlay || !this.statsDisplay || !this.gameOverOverlay) {
+      console.error('UI overlays not found in DOM');
+    }
+  }
+
+  /**
+   * Set callback for when game state changes (e.g., after buying, selling, crafting)
+   */
+  onStateChange(callback: () => void): void {
+    this.onStateChangeCallback = callback;
+  }
+
+  /**
+   * Notify that state has changed
+   */
+  private notifyStateChange(): void {
+    if (this.onStateChangeCallback) {
+      this.onStateChangeCallback();
+    }
+  }
+
+  /**
+   * Toggle inventory overlay visibility
+   */
+  toggleInventory(): void {
+    if (this.inventoryOverlay) {
+      const isVisible = this.inventoryOverlay.style.display === 'block';
+      this.inventoryOverlay.style.display = isVisible ? 'none' : 'block';
+      
+      // Hide store when showing inventory
+      if (!isVisible && this.storeOverlay) {
+        this.storeOverlay.style.display = 'none';
+      }
+    }
+  }
+
+  /**
+   * Toggle store overlay visibility
+   */
+  toggleStore(gameState: GameState): void {
+    if (!this.storeOverlay) return;
+
+    // Check if character is at store
+    const atStore = this.storeSystem.isAtStore(gameState.character.position, gameState.map);
+    
+    if (!atStore) {
+      // Show message that player needs to be at store
+      alert('You need to be at the store to trade!');
+      return;
+    }
+
+    const isVisible = this.storeOverlay.style.display === 'block';
+    this.storeOverlay.style.display = isVisible ? 'none' : 'block';
+    
+    // Hide inventory when showing store
+    if (!isVisible && this.inventoryOverlay) {
+      this.inventoryOverlay.style.display = 'none';
+    }
+  }
+
+  /**
+   * Update inventory UI with current inventory state
+   */
+  updateInventoryUI(character: Character, recipes: any[]): void {
+    if (!this.inventoryOverlay) return;
+
+    const itemsList = this.inventoryOverlay.querySelector('.items-list');
+    const craftingSection = this.inventoryOverlay.querySelector('.crafting-section');
+    
+    if (!itemsList || !craftingSection) return;
+
+    // Update items list
+    itemsList.innerHTML = '';
+    
+    if (character.inventory.items.length === 0) {
+      itemsList.innerHTML = '<div class="empty-message">Inventory is empty</div>';
+    } else {
+      character.inventory.items.forEach((item) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'inventory-item';
+        itemDiv.innerHTML = `
+          <span class="item-name">${item.name}</span>
+          <span class="item-type">${item.type}</span>
+          ${item.statEffect ? `<button class="use-btn" data-item-id="${item.id}">Use</button>` : ''}
+          <button class="craft-select-btn" data-item-id="${item.id}">Select for Craft</button>
+        `;
+        itemsList.appendChild(itemDiv);
+      });
+
+      // Add event listeners for use buttons
+      itemsList.querySelectorAll('.use-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const itemId = (e.target as HTMLElement).getAttribute('data-item-id');
+          if (itemId) {
+            this.useItem(character, itemId);
+          }
+        });
+      });
+
+      // Add event listeners for craft select buttons
+      itemsList.querySelectorAll('.craft-select-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const itemId = (e.target as HTMLElement).getAttribute('data-item-id');
+          if (itemId) {
+            this.toggleCraftingSelection(itemId);
+          }
+        });
+      });
+    }
+
+    // Update crafting section
+    this.updateCraftingUI(character, recipes);
+  }
+
+  /**
+   * Update crafting UI section
+   */
+  private updateCraftingUI(character: Character, recipes: any[]): void {
+    const craftingSection = this.inventoryOverlay?.querySelector('.crafting-section');
+    if (!craftingSection) return;
+
+    const selectedItemsDiv = craftingSection.querySelector('.selected-items');
+    const craftBtn = craftingSection.querySelector('.craft-btn') as HTMLButtonElement;
+
+    if (!selectedItemsDiv || !craftBtn) return;
+
+    // Update selected items display
+    selectedItemsDiv.innerHTML = '<strong>Selected for crafting:</strong> ';
+    if (this.selectedCraftingItems.length === 0) {
+      selectedItemsDiv.innerHTML += '<span class="empty-message">None</span>';
+    } else {
+      selectedItemsDiv.innerHTML += this.selectedCraftingItems
+        .map(id => ITEMS[id]?.name || id)
+        .join(', ');
+    }
+
+    // Update craft button
+    craftBtn.disabled = this.selectedCraftingItems.length === 0;
+    craftBtn.onclick = () => this.craftItems(character, recipes);
+  }
+
+  /**
+   * Toggle item selection for crafting
+   */
+  private toggleCraftingSelection(itemId: string): void {
+    const index = this.selectedCraftingItems.indexOf(itemId);
+    if (index > -1) {
+      this.selectedCraftingItems.splice(index, 1);
+    } else {
+      this.selectedCraftingItems.push(itemId);
+    }
+  }
+
+  /**
+   * Use/consume an item
+   */
+  private useItem(character: Character, itemId: string): void {
+    const item = this.inventorySystem.findItem(character.inventory, itemId);
+    if (!item || !item.statEffect) {
+      return;
+    }
+
+    // Apply stat effect
+    character.stats = this.survivalSystem.consumeItem(character.stats, item);
+
+    // Remove item from inventory
+    this.inventorySystem.removeItem(character.inventory, itemId);
+
+    // Notify state change
+    this.notifyStateChange();
+  }
+
+  /**
+   * Craft items using selected items
+   */
+  private craftItems(character: Character, recipes: any[]): void {
+    if (this.selectedCraftingItems.length === 0) {
+      return;
+    }
+
+    const result = this.craftingSystem.craft(
+      character.inventory,
+      this.selectedCraftingItems,
+      recipes
+    );
+
+    alert(result.message);
+
+    // Clear selection
+    this.selectedCraftingItems = [];
+
+    // Notify state change
+    this.notifyStateChange();
+  }
+
+  /**
+   * Update store UI with current state
+   */
+  updateStoreUI(character: Character): void {
+    if (!this.storeOverlay) return;
+
+    const buySection = this.storeOverlay.querySelector('.buy-section');
+    const sellSection = this.storeOverlay.querySelector('.sell-section');
+    
+    if (!buySection || !sellSection) return;
+
+    // Update buy section - show items available for purchase
+    const buyList = buySection.querySelector('.buy-list');
+    if (buyList) {
+      buyList.innerHTML = '';
+      
+      // Get purchasable items (items with buyValue > 0)
+      const purchasableItems = Object.values(ITEMS).filter(item => item.buyValue > 0);
+      
+      purchasableItems.forEach(item => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'store-item';
+        const canAfford = character.money >= item.buyValue;
+        itemDiv.innerHTML = `
+          <span class="item-name">${item.name}</span>
+          <span class="item-price">$${item.buyValue}</span>
+          <button class="buy-btn" data-item-id="${item.id}" ${!canAfford ? 'disabled' : ''}>
+            ${canAfford ? 'Buy' : 'Too Expensive'}
+          </button>
+        `;
+        buyList.appendChild(itemDiv);
+      });
+
+      // Add event listeners for buy buttons
+      buyList.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const itemId = (e.target as HTMLElement).getAttribute('data-item-id');
+          if (itemId) {
+            this.buyItem(character, itemId);
+          }
+        });
+      });
+    }
+
+    // Update sell section - show items in inventory
+    const sellList = sellSection.querySelector('.sell-list');
+    if (sellList) {
+      sellList.innerHTML = '';
+      
+      if (character.inventory.items.length === 0) {
+        sellList.innerHTML = '<div class="empty-message">No items to sell</div>';
+      } else {
+        character.inventory.items.forEach(item => {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'store-item';
+          itemDiv.innerHTML = `
+            <span class="item-name">${item.name}</span>
+            <span class="item-price">$${item.sellValue}</span>
+            <button class="sell-btn" data-item-id="${item.id}" ${item.sellValue === 0 ? 'disabled' : ''}>
+              ${item.sellValue > 0 ? 'Sell' : 'Cannot Sell'}
+            </button>
+          `;
+          sellList.appendChild(itemDiv);
+        });
+
+        // Add event listeners for sell buttons
+        sellList.querySelectorAll('.sell-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const itemId = (e.target as HTMLElement).getAttribute('data-item-id');
+            if (itemId) {
+              this.sellItem(character, itemId);
+            }
+          });
+        });
+      }
+    }
+  }
+
+  /**
+   * Buy an item from the store
+   */
+  private buyItem(character: Character, itemId: string): void {
+    const item = ITEMS[itemId];
+    if (!item) {
+      return;
+    }
+
+    const success = this.storeSystem.buyItem(character, item);
+    
+    if (success) {
+      alert(`Purchased ${item.name} for $${item.buyValue}`);
+      this.notifyStateChange();
+    } else {
+      alert('Cannot purchase item (insufficient funds or inventory full)');
+    }
+  }
+
+  /**
+   * Sell an item to the store
+   */
+  private sellItem(character: Character, itemId: string): void {
+    const item = this.inventorySystem.findItem(character.inventory, itemId);
+    if (!item) {
+      return;
+    }
+
+    const success = this.storeSystem.sellItem(character, itemId);
+    
+    if (success) {
+      alert(`Sold ${item.name} for $${item.sellValue}`);
+      this.notifyStateChange();
+    } else {
+      alert('Cannot sell item');
+    }
+  }
+
+  /**
+   * Update stats display with current character stats
+   */
+  updateStatsDisplay(character: Character): void {
+    if (!this.statsDisplay) return;
+
+    const hungerBar = this.statsDisplay.querySelector('.hunger-bar .bar-fill') as HTMLElement;
+    const sleepBar = this.statsDisplay.querySelector('.sleep-bar .bar-fill') as HTMLElement;
+    const happinessBar = this.statsDisplay.querySelector('.happiness-bar .bar-fill') as HTMLElement;
+    const moneyDisplay = this.statsDisplay.querySelector('.money-value');
+
+    if (hungerBar) {
+      hungerBar.style.width = `${character.stats.hunger}%`;
+      hungerBar.textContent = `${Math.round(character.stats.hunger)}`;
+    }
+
+    if (sleepBar) {
+      sleepBar.style.width = `${character.stats.sleep}%`;
+      sleepBar.textContent = `${Math.round(character.stats.sleep)}`;
+    }
+
+    if (happinessBar) {
+      happinessBar.style.width = `${character.stats.happiness}%`;
+      happinessBar.textContent = `${Math.round(character.stats.happiness)}`;
+    }
+
+    if (moneyDisplay) {
+      moneyDisplay.textContent = `$${character.money}`;
+    }
+  }
+
+  /**
+   * Show or hide game over overlay
+   */
+  updateGameOverDisplay(isGameOver: boolean): void {
+    if (!this.gameOverOverlay) return;
+
+    this.gameOverOverlay.style.display = isGameOver ? 'flex' : 'none';
+  }
+
+  /**
+   * Hide all overlays
+   */
+  hideAllOverlays(): void {
+    if (this.inventoryOverlay) {
+      this.inventoryOverlay.style.display = 'none';
+    }
+    if (this.storeOverlay) {
+      this.storeOverlay.style.display = 'none';
+    }
+  }
+
+  /**
+   * Update all UI elements
+   */
+  updateAll(gameState: GameState): void {
+    this.updateStatsDisplay(gameState.character);
+    this.updateInventoryUI(gameState.character, gameState.craftingRecipes);
+    this.updateStoreUI(gameState.character);
+    this.updateGameOverDisplay(gameState.gameOver);
+  }
+}

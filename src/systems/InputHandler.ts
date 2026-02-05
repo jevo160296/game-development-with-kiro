@@ -11,11 +11,6 @@ export type MovementCallback = (direction: Direction) => void;
 export type UICallback = () => void;
 
 /**
- * Callback function type for item interactions
- */
-export type ItemCallback = (itemId: string) => void;
-
-/**
  * InputHandler manages keyboard and UI event listeners for the game.
  * It translates user input into game actions through callback functions.
  */
@@ -24,7 +19,6 @@ export class InputHandler {
   private inventoryToggleCallback: UICallback | null = null;
   private craftingToggleCallback: UICallback | null = null;
   private storeToggleCallback: UICallback | null = null;
-  private useItemCallback: ItemCallback | null = null;
   private keyDownHandler: ((event: KeyboardEvent) => void) | null = null;
 
   /**
@@ -78,14 +72,6 @@ export class InputHandler {
    */
   public onStoreToggle(callback: UICallback): void {
     this.storeToggleCallback = callback;
-  }
-
-  /**
-   * Set the callback function for using/consuming items
-   * @param callback Function to call when an item is used
-   */
-  public onUseItem(callback: ItemCallback): void {
-    this.useItemCallback = callback;
   }
 
   /**
