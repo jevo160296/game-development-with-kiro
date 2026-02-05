@@ -27,6 +27,7 @@ export class UIManager {
   private inventorySystem: InventorySystem;
 
   private selectedCraftingIndices: number[] = [];  // Track by inventory index, not ID
+  private craftingQuantity: number = 1;  // Number of items to craft
   private onStateChangeCallback: (() => void) | null = null;
 
   constructor() {
@@ -172,6 +173,7 @@ export class UIManager {
 
     const selectedItemsDiv = craftingSection.querySelector('.selected-items');
     const craftBtn = craftingSection.querySelector('.craft-btn') as HTMLButtonElement;
+    const quantityInput = craftingSection.querySelector('.craft-quantity') as HTMLInputElement;
 
     if (!selectedItemsDiv || !craftBtn) return;
 
@@ -184,6 +186,17 @@ export class UIManager {
         .map(index => character.inventory.items[index]?.name || 'Unknown')
         .join(', ');
       selectedItemsDiv.innerHTML += selectedItemNames;
+    }
+
+    // Update quantity input
+    if (quantityInput) {
+      quantityInput.value = this.craftingQuantity.toString();
+      quantityInput.oninput = () => {
+        const value = parseInt(quantityInput.value, 10);
+        if (!isNaN(value) && value > 0) {
+          this.craftingQuantity = value;
+        }
+      };
     }
 
     // Update craft button
@@ -240,16 +253,40 @@ export class UIManager {
       .map(index => character.inventory.items[index]?.id)
       .filter(id => id !== undefined) as string[];
 
-    const result = this.craftingSystem.craft(
-      character.inventory,
-      selectedItemIds,
-      recipes
-    );
+    // Attempt to craft the specified quantity
+    let successCount = 0;
+    let failureReason = '';
 
-    alert(result.message);
+    for (let i = 0; i < this.craftingQuantity; i++) {
+      const result = this.craftingSystem.craft(
+        character.inventory,
+        selectedItemIds,
+        recipes
+      );
 
-    // Clear selection
+      if (result.success) {
+        successCount++;
+      } else {
+        failureReason = result.message;
+        break; // Stop on first failure
+      }
+    }
+
+    // Show result message
+    if (successCount > 0) {
+      const itemName = successCount === 1 ? 'item' : 'items';
+      if (successCount === this.craftingQuantity) {
+        alert(`Successfully crafted ${successCount} ${itemName}!`);
+      } else {
+        alert(`Crafted ${successCount} ${itemName}. Stopped: ${failureReason}`);
+      }
+    } else {
+      alert(`Failed to craft: ${failureReason}`);
+    }
+
+    // Clear selection and reset quantity
     this.selectedCraftingIndices = [];
+    this.craftingQuantity = 1;
 
     // Notify state change
     this.notifyStateChange();
