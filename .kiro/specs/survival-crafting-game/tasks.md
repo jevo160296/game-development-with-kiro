@@ -6,7 +6,7 @@ This implementation plan breaks down the survival crafting game into incremental
 
 ## Tasks
 
-- [ ] 1. Set up project structure and core types
+- [x] 1. Set up project structure and core types
   - Initialize TypeScript project with Vite
   - Create directory structure (src/systems, src/types, src/config, tests/)
   - Define core TypeScript interfaces (Position, Character, Item, GameState, etc.)
@@ -15,7 +15,7 @@ This implementation plan breaks down the survival crafting game into incremental
   - _Requirements: Foundation for all requirements_
 
 - [ ] 2. Implement Movement System
-  - [ ] 2.1 Create MovementSystem class with movement logic
+  - [x] 2.1 Create MovementSystem class with movement logic
     - Implement canMove() to validate movement against map boundaries and passability
     - Implement move() to calculate new positions
     - Implement isWithinBounds() for boundary checking
@@ -36,7 +36,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.1, 1.2, 1.4_
 
 - [ ] 3. Implement Inventory System
-  - [ ] 3.1 Create InventorySystem class
+  - [x] 3.1 Create InventorySystem class
     - Implement addItem() with capacity checking
     - Implement removeItem() by item ID
     - Implement hasSpace() to check capacity
@@ -58,12 +58,12 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 2.1, 2.2, 3.3_
 
 - [ ] 4. Implement Crafting System
-  - [ ] 4.1 Create item database and crafting recipes
+  - [x] 4.1 Create item database and crafting recipes
     - Define ITEMS configuration with all item types
     - Define RECIPES array with crafting combinations
     - _Requirements: 4.1, 4.2_
   
-  - [ ] 4.2 Create CraftingSystem class
+  - [x] 4.2 Create CraftingSystem class
     - Implement findRecipe() to match item combinations
     - Implement hasRequiredItems() to validate inventory
     - Implement craft() to execute crafting transaction
@@ -91,11 +91,11 @@ This implementation plan breaks down the survival crafting game into incremental
     - Test crafting with missing items
     - _Requirements: 4.1, 4.2, 4.3_
 
-- [ ] 5. Checkpoint - Ensure core systems work
+- [x] 5. Checkpoint - Ensure core systems work
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Implement Store System
-  - [ ] 6.1 Create StoreSystem class
+  - [x] 6.1 Create StoreSystem class
     - Implement sellItem() to convert items to money
     - Implement buyItem() to purchase items with money
     - Implement canAfford() to validate purchase ability
@@ -122,11 +122,11 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 5.2, 5.3, 5.4_
 
 - [ ] 7. Implement Survival System
-  - [ ] 7.1 Create survival configuration
+  - [x] 7.1 Create survival configuration
     - Define SURVIVAL_CONFIG with decay rates and initial values
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
   
-  - [ ] 7.2 Create SurvivalSystem class
+  - [x] 7.2 Create SurvivalSystem class
     - Implement updateStats() for time-based decay
     - Implement consumeItem() to apply item effects
     - Implement isDead() to check game over condition
@@ -172,7 +172,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 6.1, 7.4, 8.1_
 
 - [ ] 8. Implement Game Over Logic
-  - [ ] 8.1 Add game over state management
+  - [x] 8.1 Add game over state management
     - Add gameOver flag to GameState
     - Implement game over detection in game loop
     - _Requirements: 8.1, 8.2_
@@ -190,18 +190,18 @@ This implementation plan breaks down the survival crafting game into incremental
     - Test that operations are rejected after game over
     - _Requirements: 8.1, 8.2_
 
-- [ ] 9. Checkpoint - Ensure all game systems work
+- [x] 9. Checkpoint - Ensure all game systems work
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 10. Implement Map Generation
-  - [ ] 10.1 Create map generation utilities
+  - [] 10.1 Create map generation utilities
     - Implement createMap() to generate 30x30 tile grid
     - Place store at center position (15, 15)
     - Add boundary walls around map edges
     - Add some interior obstacles
     - _Requirements: 1.2, 1.4, 10.1_
   
-  - [ ] 10.2 Implement item spawning on map
+  - [] 10.2 Implement item spawning on map
     - Create spawnItems() to place collectible items at random passable locations
     - Ensure items don't spawn on walls or store
     - _Requirements: 2.1, 10.3_
@@ -214,7 +214,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.2, 1.4, 2.1_
 
 - [ ] 11. Implement Game State Manager
-  - [ ] 11.1 Create GameStateManager class
+  - [] 11.1 Create GameStateManager class
     - Implement initializeNewGame() with default values
     - Implement saveState() to serialize to JSON
     - Implement loadState() to deserialize from LocalStorage
@@ -236,7 +236,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 9.1, 9.2, 9.3_
 
 - [ ] 12. Implement Renderer
-  - [ ] 12.1 Create Renderer class
+  - [] 12.1 Create Renderer class
     - Implement renderMap() to draw tiles with colors/sprites
     - Implement renderCharacter() to draw character sprite
     - Implement renderUI() for stats, money display
@@ -251,7 +251,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
 - [ ] 13. Implement Input Handler
-  - [ ] 13.1 Create InputHandler class
+  - [] 13.1 Create InputHandler class
     - Set up keyboard event listeners for WASD/arrow keys
     - Implement key mapping to movement directions
     - Add event listeners for inventory interactions
@@ -265,7 +265,7 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.1_
 
 - [ ] 14. Implement Game Loop
-  - [ ] 14.1 Create main game loop
+  - [] 14.1 Create main game loop
     - Implement requestAnimationFrame loop
     - Calculate delta time between frames
     - Call updateStats() with delta time
@@ -283,33 +283,33 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: 1.1, 2.1, 6.2, 8.1, 8.2_
 
 - [ ] 15. Implement UI Overlays
-  - [ ] 15.1 Create inventory UI overlay
+  - [] 15.1 Create inventory UI overlay
     - Display list of items in inventory
     - Add click handlers for item selection
     - Show item details on selection
     - Add crafting interface with item selection
     - _Requirements: 3.1, 3.2, 4.1_
   
-  - [ ] 15.2 Create store UI overlay
+  - [] 15.2 Create store UI overlay
     - Display when character is at store location
     - Show available items for purchase with prices
     - Show sell interface for inventory items
     - Add buy/sell button handlers
     - _Requirements: 5.1, 5.2, 5.3_
   
-  - [ ] 15.3 Create stats display
+  - [] 15.3 Create stats display
     - Show hunger, sleep, happiness bars
     - Show current money
     - Update in real-time as stats change
     - _Requirements: 6.6_
   
-  - [ ] 15.4 Create game over overlay
+  - [] 15.4 Create game over overlay
     - Display game over message
     - Add restart button
     - _Requirements: 8.2, 8.3_
 
 - [ ] 16. Wire everything together
-  - [ ] 16.1 Create main entry point
+  - [] 16.1 Create main entry point
     - Initialize canvas and rendering context
     - Create all system instances
     - Load or initialize game state
@@ -324,20 +324,20 @@ This implementation plan breaks down the survival crafting game into incremental
     - _Requirements: All requirements_
 
 - [ ] 17. Add HTML and styling
-  - [ ] 17.1 Create index.html
+  - [] 17.1 Create index.html
     - Add canvas element
     - Add UI containers for overlays
     - Link to compiled TypeScript bundle
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
   
-  - [ ] 17.2 Add CSS styling
+  - [] 17.2 Add CSS styling
     - Style canvas and game container
     - Style UI overlays (inventory, store, stats)
     - Style buttons and interactive elements
     - Add responsive layout
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-- [ ] 18. Final checkpoint - Complete testing and polish
+- [] 18. Final checkpoint - Complete testing and polish
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
