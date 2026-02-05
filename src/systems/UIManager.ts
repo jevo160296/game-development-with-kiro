@@ -315,12 +315,18 @@ export class UIManager {
         const itemDiv = document.createElement('div');
         itemDiv.className = 'store-item';
         const canAfford = character.money >= item.buyValue;
+        const maxAffordable = Math.floor(character.money / item.buyValue);
+        const maxCanBuy = Math.min(maxAffordable, character.inventory.maxCapacity - character.inventory.items.length);
+        
         itemDiv.innerHTML = `
           <span class="item-name">${item.name}</span>
-          <span class="item-price">${item.buyValue}</span>
-          <button class="buy-btn" data-item-id="${item.id}" ${!canAfford ? 'disabled' : ''}>
-            ${canAfford ? 'Buy' : 'Too Expensive'}
-          </button>
+          <span class="item-price">${item.buyValue} each</span>
+          ${canAfford ? `
+            <input type="number" class="buy-quantity" data-item-id="${item.id}" min="1" max="${maxCanBuy}" value="1" style="width: 60px; padding: 4px; border-radius: 4px; border: 1px solid #555; background-color: #333; color: #fff; font-size: 12px; margin-right: 5px;">
+            <button class="buy-btn" data-item-id="${item.id}" data-max-count="${maxCanBuy}">Buy</button>
+          ` : `
+            <button class="buy-btn" disabled>Too Expensive</button>
+          `}
         `;
         buyList.appendChild(itemDiv);
       });
@@ -328,9 +334,16 @@ export class UIManager {
       // Add event listeners for buy buttons
       buyList.querySelectorAll('.buy-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
-          const itemId = (e.target as HTMLElement).getAttribute('data-item-id');
+          const target = e.target as HTMLElement;
+          const itemId = target.getAttribute('data-item-id');
+          const maxCount = parseInt(target.getAttribute('data-max-count') || '1', 10);
+          
           if (itemId) {
-            this.buyItem(character, itemId);
+            // Get quantity from input
+            const quantityInput = buyList.querySelector(`.buy-quantity[data-item-id="${itemId}"]`) as HTMLInputElement;
+            const quantity = quantityInput ? Math.min(Math.max(1, parseInt(quantityInput.value, 10) || 1), maxCount) : 1;
+            
+            this.buyItems(character, itemId, quantity);
           }
         });
       });
@@ -408,6 +421,51 @@ export class UIManager {
       this.notifyStateChange();
     } else {
       alert('Cannot purchase item (insufficient funds or inventory full)');
+    }
+  }
+
+  /**
+   * Buy multiple items of the same type from the store
+   */
+  private buyItems(character: Character, itemId: string, quantity: number): void {
+    const item = ITEMS[itemId];
+    if (!item) {
+      return;
+    }
+
+    let successCount = 0;
+    let failureReason = '';
+
+    // Buy the specified quantity
+    for (let i = 0; i < quantity; i++) {
+      const success = this.storeSystem.buyItem(character, item);
+      if (success) {
+        successCount++;
+      } else {
+        // Determine failure reason
+        if (character.money < item.buyValue) {
+          failureReason = 'Insufficient funds';
+        } else if (character.inventory.items.length >= character.inventory.maxCapacity) {
+          failureReason = 'Inventory full';
+        } else {
+          failureReason = 'Cannot purchase';
+        }
+        break; // Stop on first failure
+      }
+    }
+
+    // Show result message
+    if (successCount > 0) {
+      const itemName = successCount === 1 ? item.name : `${item.name}s`;
+      const totalCost = item.buyValue * successCount;
+      if (successCount === quantity) {
+        alert(`Purchased ${successCount} ${itemName} for $${totalCost}!`);
+      } else {
+        alert(`Purchased ${successCount} ${itemName} for $${totalCost}. Stopped: ${failureReason}`);
+      }
+      this.notifyStateChange();
+    } else {
+      alert(`Cannot purchase item: ${failureReason}`);
     }
   }
 
