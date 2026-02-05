@@ -19,3 +19,4 @@ export { CraftingSystem } from './systems/CraftingSystem';
 export { StoreSystem } from './systems/StoreSystem';
 export { SurvivalSystem } from './systems/SurvivalSystem';
 export { GameManager } from './systems/GameManager';
+export { MapGenerator } from './systems/MapGenerator';
