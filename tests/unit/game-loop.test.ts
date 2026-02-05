@@ -50,6 +50,7 @@ describe('GameLoop', () => {
       craftingRecipes: [],
       gameOver: false,
       lastUpdateTime: Date.now(),
+      itemRegenTimers: [],
     };
   });
 

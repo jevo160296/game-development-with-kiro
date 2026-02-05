@@ -62,6 +62,7 @@ describe('Main Entry Point Integration', () => {
         craftingRecipes: [],
         gameOver: false,
         lastUpdateTime: Date.now(),
+        itemRegenTimers: [],
       };
 
       // Save to localStorage

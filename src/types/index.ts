@@ -106,6 +106,14 @@ export interface MapTile {
 }
 
 /**
+ * Item regeneration timer tracking
+ */
+export interface ItemRegenTimer {
+  itemId: string;
+  timeSinceLastSpawn: number;  // Time in seconds since last spawn
+}
+
+/**
  * Complete game state
  */
 export interface GameState {
@@ -114,6 +122,7 @@ export interface GameState {
   craftingRecipes: CraftingRecipe[];
   gameOver: boolean;
   lastUpdateTime: number;
+  itemRegenTimers: ItemRegenTimer[];  // Track regeneration timers for each item type
 }
 
 /**

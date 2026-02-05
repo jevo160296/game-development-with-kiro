@@ -2,6 +2,7 @@ import { GameState, Character, Inventory } from '../types';
 import { MapGenerator } from './MapGenerator';
 import { RECIPES } from '../config/recipes';
 import { SURVIVAL_CONFIG } from '../config/survival';
+import { ItemRegenSystem } from './ItemRegenSystem';
 
 /**
  * System for managing game state persistence and initialization
@@ -50,6 +51,7 @@ export class GameStateManager {
       craftingRecipes: RECIPES,
       gameOver: false,
       lastUpdateTime: Date.now(),
+      itemRegenTimers: ItemRegenSystem.initializeTimers(),
     };
 
     return gameState;
@@ -138,7 +140,8 @@ export class GameStateManager {
       Array.isArray(state.map) &&
       Array.isArray(state.craftingRecipes) &&
       typeof state.gameOver === 'boolean' &&
-      typeof state.lastUpdateTime === 'number'
+      typeof state.lastUpdateTime === 'number' &&
+      Array.isArray(state.itemRegenTimers)
     );
   }
 }

@@ -37,6 +37,7 @@ describe('GameManager', () => {
       craftingRecipes: [],
       gameOver: false,
       lastUpdateTime: Date.now(),
+      itemRegenTimers: [],
     };
   });
 

@@ -1,6 +1,35 @@
 import { Item, ItemType } from '../types';
 
 /**
+ * Item regeneration configuration
+ * Defines how items respawn on the map
+ */
+export interface ItemRegenConfig {
+  itemId: string;
+  maxCount: number;        // Maximum number of this item on the map
+  regenRate: number;       // Time in seconds between spawns
+  regenAmount: number;     // Number of items to spawn each time
+}
+
+/**
+ * Regeneration settings for collectible items
+ */
+export const ITEM_REGEN_CONFIG: ItemRegenConfig[] = [
+  {
+    itemId: 'stick',
+    maxCount: 15,           // Max 15 sticks on map
+    regenRate: 5,           // Spawn every 5 seconds
+    regenAmount: 1,         // Spawn 1 stick at a time
+  },
+  {
+    itemId: 'stone',
+    maxCount: 10,           // Max 10 stones on map
+    regenRate: 8,           // Spawn every 8 seconds (slower than sticks)
+    regenAmount: 1,         // Spawn 1 stone at a time
+  },
+];
+
+/**
  * Database of all items in the game
  */
 export const ITEMS: Record<string, Item> = {

@@ -65,7 +65,8 @@ describe('Game Manager Properties', () => {
       map: fc.constant(createTestMap()),
       craftingRecipes: fc.constant([]),
       gameOver: fc.boolean(),
-      lastUpdateTime: fc.integer({ min: 0, max: Date.now() })
+      lastUpdateTime: fc.integer({ min: 0, max: Date.now() }),
+      itemRegenTimers: fc.constant([])
     });
   }
 
@@ -178,7 +179,8 @@ describe('Game Manager Properties', () => {
               map: createTestMap(),
               craftingRecipes: [],
               gameOver: false,
-              lastUpdateTime: Date.now()
+              lastUpdateTime: Date.now(),
+              itemRegenTimers: []
             };
             
             const updated = gameManager.updateGameOverState(state);

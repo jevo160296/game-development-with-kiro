@@ -15,7 +15,8 @@ import { GameLoop } from './systems/GameLoop';
 export * from './types';
 
 // Export all configurations
-export { ITEMS } from './config/items';
+export { ITEMS, ITEM_REGEN_CONFIG } from './config/items';
+export type { ItemRegenConfig } from './config/items';
 export { RECIPES } from './config/recipes';
 export { SURVIVAL_CONFIG } from './config/survival';
 export { MAP_CONFIG } from './config/map';
@@ -33,6 +34,7 @@ export type { MovementCallback, UICallback } from './systems/InputHandler';
 export { Renderer } from './systems/Renderer';
 export { GameStateManager } from './systems/GameStateManager';
 export { GameLoop } from './systems/GameLoop';
+export { ItemRegenSystem } from './systems/ItemRegenSystem';
 
 /**
  * Initialize and start the game

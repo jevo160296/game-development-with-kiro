@@ -7,6 +7,7 @@ import { Renderer } from './Renderer';
 import { InputHandler } from './InputHandler';
 import { GameStateManager } from './GameStateManager';
 import { UIManager } from './UIManager';
+import { ItemRegenSystem } from './ItemRegenSystem';
 
 /**
  * GameLoop coordinates all game systems and manages the main game loop
@@ -200,6 +201,7 @@ export class GameLoop {
   /**
    * Update game state based on elapsed time
    * - Updates survival stats (hunger, sleep, happiness decay)
+   * - Updates item regeneration timers and spawns new items
    * - Checks for game over condition
    * 
    * @param deltaTime - Time elapsed since last update in seconds
@@ -215,6 +217,9 @@ export class GameLoop {
       this.gameState.character.stats,
       deltaTime
     );
+
+    // Update item regeneration and spawn new items as needed
+    ItemRegenSystem.updateRegeneration(this.gameState, deltaTime);
 
     // Check for game over condition
     this.gameState = this.gameManager.updateGameOverState(this.gameState);
