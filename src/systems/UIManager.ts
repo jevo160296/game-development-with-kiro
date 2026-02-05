@@ -196,6 +196,9 @@ export class UIManager {
     } else {
       this.selectedCraftingItems.push(itemId);
     }
+    
+    // Trigger UI refresh to show updated selection
+    this.notifyStateChange();
   }
 
   /**
