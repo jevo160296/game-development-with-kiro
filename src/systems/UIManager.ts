@@ -26,7 +26,7 @@ export class UIManager {
   private survivalSystem: SurvivalSystem;
   private inventorySystem: InventorySystem;
 
-  private selectedCraftingItems: string[] = [];
+  private selectedCraftingIndices: number[] = [];  // Track by inventory index, not ID
   private onStateChangeCallback: (() => void) | null = null;
 
   constructor() {
@@ -122,14 +122,17 @@ export class UIManager {
     if (character.inventory.items.length === 0) {
       itemsList.innerHTML = '<div class="empty-message">Inventory is empty</div>';
     } else {
-      character.inventory.items.forEach((item) => {
+      character.inventory.items.forEach((item, index) => {
         const itemDiv = document.createElement('div');
         itemDiv.className = 'inventory-item';
+        const isSelected = this.selectedCraftingIndices.includes(index);
         itemDiv.innerHTML = `
           <span class="item-name">${item.name}</span>
           <span class="item-type">${item.type}</span>
           ${item.statEffect ? `<button class="use-btn" data-item-id="${item.id}">Use</button>` : ''}
-          <button class="craft-select-btn" data-item-id="${item.id}">Select for Craft</button>
+          <button class="craft-select-btn" data-item-index="${index}" ${isSelected ? 'style="background-color: #4CAF50; font-weight: bold;"' : ''}>
+            ${isSelected ? '✓ Selected' : 'Select for Craft'}
+          </button>
         `;
         itemsList.appendChild(itemDiv);
       });
@@ -147,9 +150,10 @@ export class UIManager {
       // Add event listeners for craft select buttons
       itemsList.querySelectorAll('.craft-select-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
-          const itemId = (e.target as HTMLElement).getAttribute('data-item-id');
-          if (itemId) {
-            this.toggleCraftingSelection(itemId);
+          const itemIndexStr = (e.target as HTMLElement).getAttribute('data-item-index');
+          if (itemIndexStr !== null) {
+            const itemIndex = parseInt(itemIndexStr, 10);
+            this.toggleCraftingSelection(itemIndex, character);
           }
         });
       });
@@ -173,28 +177,31 @@ export class UIManager {
 
     // Update selected items display
     selectedItemsDiv.innerHTML = '<strong>Selected for crafting:</strong> ';
-    if (this.selectedCraftingItems.length === 0) {
+    if (this.selectedCraftingIndices.length === 0) {
       selectedItemsDiv.innerHTML += '<span class="empty-message">None</span>';
     } else {
-      selectedItemsDiv.innerHTML += this.selectedCraftingItems
-        .map(id => ITEMS[id]?.name || id)
+      const selectedItemNames = this.selectedCraftingIndices
+        .map(index => character.inventory.items[index]?.name || 'Unknown')
         .join(', ');
+      selectedItemsDiv.innerHTML += selectedItemNames;
     }
 
     // Update craft button
-    craftBtn.disabled = this.selectedCraftingItems.length === 0;
+    craftBtn.disabled = this.selectedCraftingIndices.length === 0;
     craftBtn.onclick = () => this.craftItems(character, recipes);
   }
 
   /**
-   * Toggle item selection for crafting
+   * Toggle item selection for crafting by inventory index
    */
-  private toggleCraftingSelection(itemId: string): void {
-    const index = this.selectedCraftingItems.indexOf(itemId);
+  private toggleCraftingSelection(itemIndex: number, _character: Character): void {
+    const index = this.selectedCraftingIndices.indexOf(itemIndex);
     if (index > -1) {
-      this.selectedCraftingItems.splice(index, 1);
+      // Deselect
+      this.selectedCraftingIndices.splice(index, 1);
     } else {
-      this.selectedCraftingItems.push(itemId);
+      // Select
+      this.selectedCraftingIndices.push(itemIndex);
     }
     
     // Trigger UI refresh to show updated selection
@@ -224,20 +231,25 @@ export class UIManager {
    * Craft items using selected items
    */
   private craftItems(character: Character, recipes: any[]): void {
-    if (this.selectedCraftingItems.length === 0) {
+    if (this.selectedCraftingIndices.length === 0) {
       return;
     }
 
+    // Convert indices to item IDs
+    const selectedItemIds = this.selectedCraftingIndices
+      .map(index => character.inventory.items[index]?.id)
+      .filter(id => id !== undefined) as string[];
+
     const result = this.craftingSystem.craft(
       character.inventory,
-      this.selectedCraftingItems,
+      selectedItemIds,
       recipes
     );
 
     alert(result.message);
 
     // Clear selection
-    this.selectedCraftingItems = [];
+    this.selectedCraftingIndices = [];
 
     // Notify state change
     this.notifyStateChange();
