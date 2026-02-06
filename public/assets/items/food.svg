@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Apple -->
+  <circle cx="50" cy="50" r="30" fill="#FF6347" stroke="#DC143C" stroke-width="2"/>
+  <ellipse cx="45" cy="40" rx="12" ry="15" fill="#FF7F7F" opacity="0.6"/>
+  <!-- Stem -->
+  <rect x="48" y="15" width="4" height="15" fill="#8B4513" rx="2"/>
+  <!-- Leaf -->
+  <ellipse cx="58" cy="22" rx="8" ry="5" fill="#228B22" stroke="#006400" stroke-width="1"/>
+</svg>

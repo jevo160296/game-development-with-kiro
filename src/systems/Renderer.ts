@@ -1,5 +1,6 @@
 import { Character, Inventory, MapTile, TileType } from '../types';
 import { MAP_CONFIG } from '../config/map';
+import { ITEMS } from '../config/items';
 
 /**
  * Renderer system for drawing the game state to an HTML5 canvas
@@ -9,16 +10,64 @@ import { MAP_CONFIG } from '../config/map';
  * - Draw character at current position
  * - Draw UI overlays (stats, money, inventory)
  * - Draw game over screen
+ * - Load and cache SVG images for items
  */
 export class Renderer {
   private readonly tileSize: number;
   private readonly mapWidth: number;
   private readonly mapHeight: number;
+  private imageCache: Map<string, HTMLImageElement> = new Map();
+  private loadingImages: Map<string, Promise<HTMLImageElement>> = new Map();
 
   constructor() {
     this.tileSize = MAP_CONFIG.tileSize;
     this.mapWidth = MAP_CONFIG.width;
     this.mapHeight = MAP_CONFIG.height;
+    this.preloadItemImages();
+  }
+
+  /**
+   * Preload all item SVG images
+   */
+  private preloadItemImages(): void {
+    Object.values(ITEMS).forEach(item => {
+      if (item.svgPath) {
+        this.loadImage(item.svgPath);
+      }
+    });
+  }
+
+  /**
+   * Load an image and cache it
+   */
+  private loadImage(path: string): Promise<HTMLImageElement> {
+    // Return cached image if available
+    if (this.imageCache.has(path)) {
+      return Promise.resolve(this.imageCache.get(path)!);
+    }
+
+    // Return existing loading promise if in progress
+    if (this.loadingImages.has(path)) {
+      return this.loadingImages.get(path)!;
+    }
+
+    // Start loading the image
+    const loadPromise = new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        this.imageCache.set(path, img);
+        this.loadingImages.delete(path);
+        resolve(img);
+      };
+      img.onerror = () => {
+        this.loadingImages.delete(path);
+        reject(new Error(`Failed to load image: ${path}`));
+      };
+      img.src = path;
+    });
+
+    this.loadingImages.set(path, loadPromise);
+    return loadPromise;
   }
 
   /**
@@ -308,16 +357,35 @@ export class Renderer {
   ): void {
     const centerX = x + this.tileSize / 2;
     const centerY = y + this.tileSize / 2;
-    const size = this.tileSize / 4;
+    const size = this.tileSize / 2; // Slightly larger for SVG visibility
 
-    // Draw item as a small square
+    const item = ITEMS[itemId];
+    
+    // Try to render SVG if available
+    if (item?.svgPath) {
+      const img = this.imageCache.get(item.svgPath);
+      if (img && img.complete) {
+        // Draw the SVG image centered on the tile
+        ctx.drawImage(
+          img,
+          centerX - size / 2,
+          centerY - size / 2,
+          size,
+          size
+        );
+        return;
+      }
+    }
+
+    // Fallback to colored square if SVG not loaded or not available
+    const fallbackSize = this.tileSize / 4;
     ctx.fillStyle = this.getItemColorById(itemId);
-    ctx.fillRect(centerX - size / 2, centerY - size / 2, size, size);
+    ctx.fillRect(centerX - fallbackSize / 2, centerY - fallbackSize / 2, fallbackSize, fallbackSize);
 
     // Draw item border
     ctx.strokeStyle = '#000000';
     ctx.lineWidth = 1;
-    ctx.strokeRect(centerX - size / 2, centerY - size / 2, size, size);
+    ctx.strokeRect(centerX - fallbackSize / 2, centerY - fallbackSize / 2, fallbackSize, fallbackSize);
   }
 
   /**

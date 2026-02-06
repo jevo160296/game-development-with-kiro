@@ -49,6 +49,7 @@ export interface Item {
   sellValue: number;
   buyValue: number;
   statEffect?: StatEffect;
+  svgPath?: string;  // Optional path to SVG file for rendering
 }
 
 /**

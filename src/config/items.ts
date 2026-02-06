@@ -39,6 +39,7 @@ export const ITEMS: Record<string, Item> = {
     type: ItemType.Collectible,
     sellValue: 5,
     buyValue: 0,
+    svgPath: '/assets/items/stick.svg',
   },
   stone: {
     id: 'stone',
@@ -46,6 +47,7 @@ export const ITEMS: Record<string, Item> = {
     type: ItemType.Collectible,
     sellValue: 5,
     buyValue: 0,
+    svgPath: '/assets/items/stone.svg',
   },
   axe: {
     id: 'axe',
@@ -53,6 +55,7 @@ export const ITEMS: Record<string, Item> = {
     type: ItemType.Crafted,
     sellValue: 20,
     buyValue: 0,
+    svgPath: '/assets/items/axe.svg',
   },
   wood_bundle: {
     id: 'wood_bundle',
@@ -60,6 +63,7 @@ export const ITEMS: Record<string, Item> = {
     type: ItemType.Crafted,
     sellValue: 15,
     buyValue: 0,
+    svgPath: '/assets/items/wood_bundle.svg',
   },
   food: {
     id: 'food',
@@ -68,6 +72,7 @@ export const ITEMS: Record<string, Item> = {
     sellValue: 0,
     buyValue: 10,
     statEffect: { hunger: 30 },
+    svgPath: '/assets/items/food.svg',
   },
   bed: {
     id: 'bed',
@@ -76,6 +81,7 @@ export const ITEMS: Record<string, Item> = {
     sellValue: 0,
     buyValue: 15,
     statEffect: { sleep: 40 },
+    svgPath: '/assets/items/bed.svg',
   },
   shirt: {
     id: 'shirt',
@@ -84,5 +90,6 @@ export const ITEMS: Record<string, Item> = {
     sellValue: 0,
     buyValue: 12,
     statEffect: { happiness: 35 },
+    svgPath: '/assets/items/shirt.svg',
   },
 };
