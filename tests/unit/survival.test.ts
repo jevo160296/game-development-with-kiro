@@ -218,9 +218,8 @@ describe('SurvivalSystem', () => {
 
       const updated = survivalSystem.updateStats(stats, deltaTime);
 
-      // Should use hungerDecayRateBoth (5) not hungerDecayRate (3)
+      // Should use hungerDecayRateBoth (3) not hungerDecayRate (1)
       expect(updated.hunger).toBe(100 - SURVIVAL_CONFIG.hungerDecayRateBoth * 2);
-      expect(updated.hunger).toBe(90); // 100 - 10
     });
   });
 
@@ -383,40 +382,71 @@ describe('SurvivalSystem', () => {
       let current = { ...stats };
 
       // Time passes, stats decay
-      current = survivalSystem.updateStats(current, 10);
-      expect(current.sleep).toBe(80); // 100 - 20
-      expect(current.happiness).toBe(85); // 100 - 15
+      let time_passed = 10;
+      let expected_sleep = current.sleep - SURVIVAL_CONFIG.sleepDecayRate * time_passed;
+      let expected_happiness = current.happiness - SURVIVAL_CONFIG.happinessDecayRate * time_passed;
+      current = survivalSystem.updateStats(current, time_passed);
+      expect(current.sleep).toBe(expected_sleep);
+      expect(current.happiness).toBe(expected_happiness); // 100 - 15
 
       // More time passes
-      current = survivalSystem.updateStats(current, 50);
-      expect(current.sleep).toBe(0); // 80 - 100, clamped to 0
-      expect(current.happiness).toBe(10); // 85 - 75
+      time_passed = 50;
+      expected_sleep = Math.max(current.sleep - SURVIVAL_CONFIG.sleepDecayRate * time_passed, 0);
+      expected_happiness = Math.max(current.happiness - SURVIVAL_CONFIG.happinessDecayRate * time_passed, 0);
+      current = survivalSystem.updateStats(current, time_passed);
+      expect(current.sleep).toBe(expected_sleep);
+      expect(current.happiness).toBe(expected_happiness);
+
+      // More time passes happiness and sleep will reach 0
+      time_passed = 1000;
+      expected_sleep = Math.max(current.sleep - SURVIVAL_CONFIG.sleepDecayRate * time_passed, 0);
+      expected_happiness = Math.max(current.happiness - SURVIVAL_CONFIG.happinessDecayRate * time_passed, 0);
+      current = survivalSystem.updateStats(current, time_passed);
+      expect(current.sleep).toBe(0);
+      expect(current.happiness).toBe(0);
 
       // Even more time, happiness reaches 0, hunger starts decaying
-      current = survivalSystem.updateStats(current, 10);
+      time_passed = 50;
+      expected_sleep = Math.max(current.sleep - SURVIVAL_CONFIG.sleepDecayRate * time_passed, 0);
+      expected_happiness = Math.max(current.happiness - SURVIVAL_CONFIG.happinessDecayRate * time_passed, 0);
+      let expected_hunger = Math.max(current.hunger - SURVIVAL_CONFIG.hungerDecayRateBoth * time_passed, 0);
+      current = survivalSystem.updateStats(current, time_passed);
       expect(current.sleep).toBe(0);
       expect(current.happiness).toBe(0); // 10 - 15, clamped to 0
-      expect(current.hunger).toBe(70); // 100 - 30 (normal rate, only sleep was 0 at start)
+      expect(current.hunger).toBe(expected_hunger); // 100 - 30 (normal rate, only sleep was 0 at start)
 
       // Use bed to restore sleep
+      expect(ITEMS['bed'].statEffect?.sleep).not.toBeUndefined()
+      expect(ITEMS['bed'].statEffect?.sleep).not.toBeNull();
+      expected_sleep = current.sleep + (ITEMS['bed'].statEffect?.sleep ?? 0);
       current = survivalSystem.consumeItem(current, ITEMS.bed);
-      expect(current.sleep).toBe(40);
+      expect(current.sleep).toBe(expected_sleep);
 
       // Hunger decay slows down (only happiness is 0 now)
-      current = survivalSystem.updateStats(current, 10);
-      expect(current.hunger).toBe(40); // 70 - 30 (normal rate)
+      time_passed = 1;
+      expected_hunger = Math.max(current.hunger - SURVIVAL_CONFIG.hungerDecayRate * time_passed, 0);
+      current = survivalSystem.updateStats(current, time_passed);
+      expect(current.hunger).toBe(expected_hunger); // 70 - 30 (normal rate)
 
       // Use shirt to restore happiness
+      expect(ITEMS['shirt'].statEffect?.happiness).not.toBeUndefined();
+      expect(ITEMS['shirt'].statEffect?.happiness).not.toBeNull();
+      expected_happiness = current.happiness + (ITEMS['shirt'].statEffect?.happiness ?? 0);
       current = survivalSystem.consumeItem(current, ITEMS.shirt);
-      expect(current.happiness).toBe(35);
+      expect(current.happiness).toBe(expected_happiness);
 
       // Hunger stops decaying
-      current = survivalSystem.updateStats(current, 10);
-      expect(current.hunger).toBe(40); // unchanged
+      time_passed = 10;
+      expected_hunger = current.hunger;
+      current = survivalSystem.updateStats(current, time_passed);
+      expect(current.hunger).toBe(expected_hunger); // unchanged
 
       // Eat food to restore hunger
+      expect(ITEMS['food'].statEffect?.hunger).not.toBeUndefined();
+      expect(ITEMS['food'].statEffect?.hunger).not.toBeNull();
+      expected_hunger = current.hunger + (ITEMS['food'].statEffect?.hunger ?? 0);
       current = survivalSystem.consumeItem(current, ITEMS.food);
-      expect(current.hunger).toBe(70); // 40 + 30
+      expect(current.hunger).toBe(expected_hunger); // 40 + 30
     });
 
     it('should handle death scenario', () => {
@@ -425,7 +455,7 @@ describe('SurvivalSystem', () => {
       stats.hunger = 10;
 
       // Hunger decays at accelerated rate
-      const updated = survivalSystem.updateStats(stats, 2);
+      const updated = survivalSystem.updateStats(stats, 50);
       expect(updated.hunger).toBe(0); // 10 - 10
 
       // Character is dead
@@ -438,12 +468,17 @@ describe('SurvivalSystem', () => {
       stats.hunger = 15;
 
       // Hunger decays
-      let current = survivalSystem.updateStats(stats, 2);
-      expect(current.hunger).toBe(5); // 15 - 10
+      let time_passed = 2;
+      let expected_hunger = stats.hunger - SURVIVAL_CONFIG.hungerDecayRateBoth * time_passed;
+      let current = survivalSystem.updateStats(stats, time_passed);
+      expect(current.hunger).toBe(expected_hunger); // 15 - 10
 
       // Eat food before dying
+      expect(ITEMS['food'].statEffect?.hunger).not.toBeUndefined();
+      expect(ITEMS['food'].statEffect?.hunger).not.toBeNull();
+      expected_hunger = current.hunger + (ITEMS['food'].statEffect?.hunger ?? 0)
       current = survivalSystem.consumeItem(current, ITEMS.food);
-      expect(current.hunger).toBe(35); // 5 + 30
+      expect(current.hunger).toBe(expected_hunger); // 5 + 30
 
       // Not dead
       expect(survivalSystem.isDead(current)).toBe(false);
